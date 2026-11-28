@@ -23,11 +23,11 @@ public partial class MainWindowViewModel : ObservableObject
     private const int DefaultDeviceRetryDelayMilliseconds = 50;
     private const float VolumeVerificationTolerancePercent = 0.5f;
 
-    private static readonly IBrush InfoBrush = new SolidColorBrush(Color.Parse("#7DD3FC"));
-    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#F5B544"));
-    private static readonly IBrush SuccessBrush = new SolidColorBrush(Color.Parse("#56D6A0"));
-    private static readonly IBrush WarningBrush = new SolidColorBrush(Color.Parse("#FFCF70"));
-    private static readonly IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#FF8C8C"));
+    private static readonly IBrush InfoBrush = new SolidColorBrush(Color.Parse("#36739E"));
+    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#205CCE"));
+    private static readonly IBrush SuccessBrush = new SolidColorBrush(Color.Parse("#237453"));
+    private static readonly IBrush WarningBrush = new SolidColorBrush(Color.Parse("#98600E"));
+    private static readonly IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#A13535"));
 
     private readonly IAudioService _audio = AudioServiceFactory.Create();
     private readonly AppSettings _settings = AppSettings.Load();
@@ -39,7 +39,14 @@ public partial class MainWindowViewModel : ObservableObject
     private string _currentKindText = "正在讀取裝置";
 
     [ObservableProperty]
-    private string _currentVolumeText = "—";
+    [NotifyPropertyChangedFor(nameof(CurrentVolumeText), nameof(HasVolumeReading))]
+    private float? _currentVolume;
+
+    public bool HasVolumeReading => CurrentVolume.HasValue;
+
+    public string CurrentVolumeText => CurrentVolume is float volume
+        ? $"{volume:0}%"
+        : HasCurrentDevice ? "無法讀取" : "—";
 
     [ObservableProperty]
     private string _targetKindText = "等待裝置";
@@ -88,6 +95,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ToggleCommand))]
     [NotifyCanExecuteChangedFor(nameof(AlignVolumeCommand))]
+    [NotifyPropertyChangedFor(nameof(CurrentVolumeText))]
     private bool _hasCurrentDevice;
 
     /// <summary>顯示在視窗底部的版本號，方便確認執行的是哪一版。</summary>
@@ -97,11 +105,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>切換完成後要套用到目標裝置的音量(%)；在設定視窗變更，預設 50%。</summary>
     private float TargetVolumePercent => _settings.TargetVolumePercent;
 
-    /// <summary>設定視窗中的音量設定目前值，顯示在切換順序的第三步。</summary>
-    public string TargetVolumeText => $"音量 {_settings.TargetVolumePercent}%";
-
-    /// <summary>視窗副標題；隨音量設定變動。</summary>
-    public string SwitchSummaryText => $"先靜音，再換裝置，最後回到 {_settings.TargetVolumePercent}%";
+    public string SwitchSummaryText => $"音量歸零  →  切換輸出  →  套用 {_settings.TargetVolumePercent}% 音量";
 
     /// <summary>「對齊」按鈕文字：把目前輸出裝置的音量直接設為設定的目標音量。</summary>
     public string AlignVolumeText => $"對齊音量至 {_settings.TargetVolumePercent}%";
@@ -248,13 +252,6 @@ public partial class MainWindowViewModel : ObservableObject
                     "狀態已更新",
                     $"目前使用「{CurrentDeviceName}」。",
                     InfoBrush);
-            }
-            else
-            {
-                SetStatus(
-                    "找不到輸出裝置",
-                    $"請確認 {_audio.SystemName} 已連接或啟用輸出裝置，再重新讀取。",
-                    WarningBrush);
             }
         }
         catch (Exception ex)
@@ -482,6 +479,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (current is null)
         {
             SetNoDevice();
+            SetStatus("找不到輸出裝置", $"請連接或啟用 {_audio.SystemName} 輸出裝置，再重新讀取。", WarningBrush);
             return false;
         }
 
@@ -497,9 +495,7 @@ public partial class MainWindowViewModel : ObservableObject
             _ => "其他輸出",
         };
         // 顯示值也只讀端點主音量，避免把 session 音量誤顯示成系統裝置音量。
-        CurrentVolumeText = _audio.TryGetEndpointVolumePercent(current.Id) is float volume
-            ? $"{volume:0}%"
-            : "無法讀取";
+        CurrentVolume = _audio.TryGetEndpointVolumePercent(current.Id);
 
         IsHeadphone = currentKind == DeviceKind.Headphone;
         IsSpeaker = currentKind == DeviceKind.Speaker;
@@ -515,7 +511,7 @@ public partial class MainWindowViewModel : ObservableObject
         HasCurrentDevice = false;
         CurrentDeviceName = "找不到預設輸出裝置";
         CurrentKindText = "無法判斷輸出種類";
-        CurrentVolumeText = "—";
+        CurrentVolume = null;
         TargetKindText = "等待裝置";
         ToggleButtonText = "等待音訊裝置";
         IsSpeaker = false;
@@ -568,7 +564,6 @@ public partial class MainWindowViewModel : ObservableObject
     public void ApplySettings()
     {
         // 音量設定可能已變更，先讓綁定的文字跟著更新。
-        OnPropertyChanged(nameof(TargetVolumeText));
         OnPropertyChanged(nameof(SwitchSummaryText));
         OnPropertyChanged(nameof(AlignVolumeText));
 

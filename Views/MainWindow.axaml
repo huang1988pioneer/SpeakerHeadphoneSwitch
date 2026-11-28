@@ -1,384 +1,118 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SpeakerHeadphoneSwitch.ViewModels"
-        xmlns:shapes="using:Avalonia.Controls.Shapes"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d"
-        d:DesignWidth="560" d:DesignHeight="620"
+        xmlns:views="using:SpeakerHeadphoneSwitch.Views"
         x:Class="SpeakerHeadphoneSwitch.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="音訊快速切換"
-        Icon="/Assets/AppIcon.png"
-        Width="560"
-        SizeToContent="Height"
-        CanResize="False"
-        WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource AppBackgroundBrush}">
-
+        Title="音訊快速切換" Icon="/Assets/AppIcon.png"
+        Width="590" MinWidth="400" MinHeight="350" MaxHeight="840" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen">
     <Design.DataContext>
         <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <!-- 視窗高度跟隨內容，不需要捲軸。 -->
-    <Border Margin="14"
-            Padding="22"
-            Background="{DynamicResource SurfaceBrush}"
-            BorderBrush="{DynamicResource LineBrush}"
-            BorderThickness="1"
-            CornerRadius="24">
-        <StackPanel Spacing="16">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel Spacing="5">
-                    <TextBlock Text="音訊快速切換"
-                               FontSize="28"
-                               FontWeight="Bold"
-                               LetterSpacing="0.2" />
-                    <TextBlock Text="{Binding SwitchSummaryText}"
-                               FontSize="14"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="8"
-                            VerticalAlignment="Top">
-                <Button Classes="ghost"
-                        Click="OnSettingsClick"
-                        IsEnabled="{Binding !IsBusy}"
-                        ToolTip.Tip="指定喇叭、耳機、藍牙喇叭、藍牙耳機各自對應的裝置，並調整切換後的目標音量">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="22,18" MaxWidth="680" Spacing="16">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource AccentBrush}">
+                    <Path Classes="icon" Data="{StaticResource AudioMark}" Width="23" Height="24"
+                          Stroke="{StaticResource PaperBrush}" StrokeThickness="2.3" />
+                </Border>
+                <TextBlock Grid.Column="1" Classes="title" Text="音訊快速切換" Margin="4,0,0,0" />
+                <Button Grid.Column="2" Classes="outline" Width="40" Padding="9"
+                        Command="{Binding RefreshStatusCommand}" ToolTip.Tip="重新讀取目前輸出"
+                        AutomationProperties.Name="重新讀取目前輸出">
+                    <Path Classes="icon" Data="{StaticResource RefreshIcon}" />
+                </Button>
+                <Button Grid.Column="3" Classes="outline" Click="OnSettingsClick"
+                        IsEnabled="{Binding !IsBusy}" AutomationProperties.Name="裝置設定">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                        <shapes:Path Data="M 4,7 L 20,7 M 4,17 L 20,17 M 9,4 L 9,10 M 15,14 L 15,20"
-                                     Width="16" Height="16"
-                                     Stretch="Uniform"
-                                     Stroke="{DynamicResource TextSecondaryBrush}"
-                                     StrokeThickness="1.8"
-                                     StrokeLineCap="Round"
-                                     StrokeJoin="Round" />
-                        <TextBlock Text="設定"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
+                        <Path Classes="icon" Data="{StaticResource SettingsIcon}" />
+                        <TextBlock Text="設定" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Classes="ghost"
-                        Command="{Binding RefreshStatusCommand}"
-                        ToolTip.Tip="重新讀取目前輸出裝置">
-                    <StackPanel Orientation="Horizontal" Spacing="7">
-                        <shapes:Path Data="M 19,8 A 7,7 0 1 0 19,16"
-                                     Width="16" Height="16"
-                                     Stretch="Uniform"
-                                     Stroke="{DynamicResource TextSecondaryBrush}"
-                                     StrokeThickness="1.8"
-                                     StrokeLineCap="Round"
-                                     StrokeJoin="Round" />
-                        <TextBlock Text="重新讀取"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                </StackPanel>
             </Grid>
 
-            <Border Padding="18"
-                    Background="{DynamicResource SurfaceElevatedBrush}"
-                    BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="20">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                    <Border Width="58" Height="58"
-                            Background="{DynamicResource AccentSoftBrush}"
-                            CornerRadius="17"
-                            VerticalAlignment="Top">
-                        <Grid>
-                            <shapes:Path Data="M 6,10 L 10,10 L 16,6 L 16,18 L 10,14 L 6,14 Z M 19,9 C 21,11 21,13 19,15 M 21,6 C 25,10 25,14 21,18"
-                                         Width="32" Height="32"
-                                         Stretch="Uniform"
-                                         Stroke="{DynamicResource AccentBrush}"
-                                         StrokeThickness="1.8"
-                                         Fill="Transparent"
-                                         StrokeLineCap="Round"
-                                         StrokeJoin="Round"
-                                         IsVisible="{Binding IsSpeaker}" />
-                            <shapes:Path Data="M 5,14 L 5,11 C 5,6.6 8.1,3 12,3 C 15.9,3 19,6.6 19,11 L 19,14 M 3,13 L 7,13 L 7,20 L 3,20 Z M 17,13 L 21,13 L 21,20 L 17,20 Z"
-                                         Width="32" Height="32"
-                                         Stretch="Uniform"
-                                         Stroke="{DynamicResource AccentBrush}"
-                                         StrokeThickness="1.8"
-                                         Fill="Transparent"
-                                         StrokeLineCap="Round"
-                                         StrokeJoin="Round"
-                                         IsVisible="{Binding IsHeadphone}" />
-                            <TextBlock Text="?"
-                                       FontSize="26"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentBrush}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       IsVisible="{Binding IsOtherOutput}" />
+            <Border Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource RuleBrush}"
+                    BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+                <StackPanel>
+                    <Border Background="{StaticResource PlateBrush}" CornerRadius="11,11,0,0" Padding="20,10">
+                        <Grid ColumnDefinitions="3*,2*" ColumnSpacing="8" MinHeight="136">
+                            <StackPanel VerticalAlignment="Center" Spacing="6">
+                                <TextBlock Text="目前輸出" FontSize="13" Foreground="{StaticResource BlueprintInk}" />
+                                <TextBlock Text="{Binding CurrentDeviceName}" FontWeight="SemiBold" FontSize="27"
+                                           TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"
+                                           ToolTip.Tip="{Binding CurrentDeviceName}" />
+                                <TextBlock Classes="caption" Text="{Binding CurrentKindText}" />
+                            </StackPanel>
+                            <views:OutputDiagram Grid.Column="1" MaxWidth="198" MaxHeight="136" />
                         </Grid>
                     </Border>
-
-                    <StackPanel Grid.Column="1"
-                                Spacing="5"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="目前輸出"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding CurrentDeviceName}"
-                                   FontSize="20"
-                                   FontWeight="SemiBold"
-                                   TextWrapping="Wrap"
-                                   MaxWidth="280" />
-                        <TextBlock Text="{Binding CurrentKindText}"
-                                   FontSize="14"
-                                   Foreground="{DynamicResource TextSecondaryBrush}" />
-                    </StackPanel>
-
-                    <Border Grid.Column="2"
-                            MinWidth="86"
-                            Padding="12,9"
-                            Background="{DynamicResource SurfaceMutedBrush}"
-                            CornerRadius="14"
-                            VerticalAlignment="Center">
-                        <StackPanel>
-                            <TextBlock Text="音量"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource TextMutedBrush}"
-                                       HorizontalAlignment="Center" />
-                            <TextBlock Text="{Binding CurrentVolumeText}"
-                                       FontSize="23"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentStrongBrush}"
-                                       HorizontalAlignment="Center" />
+                    <Border Classes="rule" />
+                    <Grid Margin="18,12" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel VerticalAlignment="Center" Spacing="6">
+                            <WrapPanel>
+                                <TextBlock Classes="caption" Text="目前音量" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                <TextBlock Classes="readout" Text="{Binding CurrentVolumeText}" />
+                            </WrapPanel>
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding CurrentVolume, TargetNullValue=0}"
+                                         IsVisible="{Binding HasVolumeReading}" MinWidth="0" Height="4" CornerRadius="2"
+                                         Background="{StaticResource RuleBrush}" Foreground="{StaticResource AccentBrush}"
+                                         AutomationProperties.Name="目前裝置音量" />
                         </StackPanel>
-                    </Border>
-                </Grid>
-            </Border>
-
-            <Border Padding="17"
-                    Background="{DynamicResource SurfaceMutedBrush}"
-                    BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="18">
-                <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="安全切換順序"
-                                       FontSize="16"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="每次操作都會依序完成，不跳過靜音步驟。"
-                                       FontSize="13"
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
-                        </StackPanel>
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding TargetKindText}"
-                                   FontSize="13"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentStrongBrush}"
-                                   VerticalAlignment="Center" />
-                    </Grid>
-
-                    <Grid ColumnDefinitions="*,Auto,*,Auto,*" ColumnSpacing="10">
-                        <StackPanel Grid.Column="0" Spacing="7">
-                            <Border Width="32" Height="32"
-                                    Background="{DynamicResource AccentSoftBrush}"
-                                    CornerRadius="10"
-                                    HorizontalAlignment="Center">
-                                <TextBlock Text="1"
-                                           FontSize="15"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentStrongBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="先靜音"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" />
-                            <TextBlock Text="音量 0%"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       HorizontalAlignment="Center" />
-                        </StackPanel>
-
-                        <shapes:Path Grid.Column="1"
-                                     Data="M 0,4 L 12,4 M 8,0 L 12,4 L 8,8"
-                                     Width="14" Height="14"
-                                     Stretch="Uniform"
-                                     Stroke="{DynamicResource TextMutedBrush}"
-                                     StrokeThickness="1.6"
-                                     StrokeLineCap="Round"
-                                     StrokeJoin="Round"
-                                     VerticalAlignment="Center" />
-
-                        <StackPanel Grid.Column="2" Spacing="7">
-                            <Border Width="32" Height="32"
-                                    Background="{DynamicResource AccentSoftBrush}"
-                                    CornerRadius="10"
-                                    HorizontalAlignment="Center">
-                                <TextBlock Text="2"
-                                           FontSize="15"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentStrongBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="切換輸出"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" />
-                            <TextBlock Text="系統預設"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       HorizontalAlignment="Center" />
-                        </StackPanel>
-
-                        <shapes:Path Grid.Column="3"
-                                     Data="M 0,4 L 12,4 M 8,0 L 12,4 L 8,8"
-                                     Width="14" Height="14"
-                                     Stretch="Uniform"
-                                     Stroke="{DynamicResource TextMutedBrush}"
-                                     StrokeThickness="1.6"
-                                     StrokeLineCap="Round"
-                                     StrokeJoin="Round"
-                                     VerticalAlignment="Center" />
-
-                        <StackPanel Grid.Column="4" Spacing="7">
-                            <Border Width="32" Height="32"
-                                    Background="{DynamicResource AccentSoftBrush}"
-                                    CornerRadius="10"
-                                    HorizontalAlignment="Center">
-                                <TextBlock Text="3"
-                                           FontSize="15"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentStrongBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="恢復音量"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" />
-                            <TextBlock Text="{Binding TargetVolumeText}"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                       HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- 勾選時優先切換到藍牙裝置；未勾選時優先使用內建／有線裝置。 -->
-                    <Border Height="1" Background="{DynamicResource LineBrush}" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <CheckBox IsChecked="{Binding UseBluetoothSpeaker}"
-                                  ToolTip.Tip="勾選：切換至喇叭時使用藍牙喇叭；未勾選：使用內建或有線喇叭">
-                            <TextBlock Text="喇叭使用藍牙" FontSize="13" />
-                        </CheckBox>
-                        <CheckBox Grid.Column="1"
-                                  IsChecked="{Binding UseBluetoothHeadphone}"
-                                  ToolTip.Tip="勾選：切換至耳機時使用藍牙耳機；未勾選：使用有線耳機">
-                            <TextBlock Text="耳機使用藍牙" FontSize="13" />
-                        </CheckBox>
+                        <Button Grid.Column="1" Classes="outline" VerticalAlignment="Center"
+                                Command="{Binding AlignVolumeCommand}" Content="{Binding AlignVolumeText}"
+                                ToolTip.Tip="只調整目前裝置的音量" />
                     </Grid>
                 </StackPanel>
             </Border>
 
-            <!-- 預留進度條高度，切換中顯示時視窗大小不會跳動。 -->
-            <Panel Height="4">
-                <ProgressBar Height="4"
-                             IsIndeterminate="True"
-                             Foreground="{DynamicResource AccentBrush}"
-                             IsVisible="{Binding IsBusy}" />
-            </Panel>
-
-            <Button Classes="primary"
-                    Command="{Binding ToggleCommand}"
-                    Height="58"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    IsDefault="True">
-                <StackPanel Orientation="Horizontal"
-                            Spacing="10"
-                            HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding ToggleButtonText}"
-                               FontSize="17"
-                               FontWeight="SemiBold"
-                               Foreground="#16120A"
-                               VerticalAlignment="Center" />
-                    <Grid Width="22" Height="22">
-                        <shapes:Path Data="M 5,9 L 9,9 L 15,5 L 15,17 L 9,13 L 5,13 Z M 18,8 C 20,10 20,12 18,14 M 20,5 C 24,9 24,13 20,17"
-                                     Width="22" Height="22"
-                                     Stretch="Uniform"
-                                     Stroke="#16120A"
-                                     StrokeThickness="1.6"
-                                     Fill="Transparent"
-                                     StrokeLineCap="Round"
-                                     StrokeJoin="Round"
-                                     IsVisible="{Binding IsTargetSpeaker}" />
-                        <shapes:Path Data="M 5,13 L 5,10 C 5,6.5 8.1,4 12,4 C 15.9,4 19,6.5 19,10 L 19,13 M 3,12 L 7,12 L 7,19 L 3,19 Z M 17,12 L 21,12 L 21,19 L 17,19 Z"
-                                     Width="22" Height="22"
-                                     Stretch="Uniform"
-                                     Stroke="#16120A"
-                                     StrokeThickness="1.6"
-                                     Fill="Transparent"
-                                     StrokeLineCap="Round"
-                                     StrokeJoin="Round"
-                                     IsVisible="{Binding IsTargetHeadphone}" />
-                    </Grid>
-                </StackPanel>
-            </Button>
-
-            <!-- 只對齊音量，不切換輸出裝置。 -->
-            <Button Command="{Binding AlignVolumeCommand}"
-                    Height="46"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    ToolTip.Tip="不切換輸出裝置，只把目前裝置的音量設為設定的目標音量（預設 50%）">
-                <StackPanel Orientation="Horizontal"
-                            Spacing="8"
-                            HorizontalAlignment="Center">
-                    <shapes:Path Data="M 4,9 L 20,9 M 4,15 L 20,15"
-                                 Width="16" Height="16"
-                                 Stretch="Uniform"
-                                 Stroke="{DynamicResource TextSecondaryBrush}"
-                                 StrokeThickness="1.8"
-                                 StrokeLineCap="Round"
-                                 VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding AlignVolumeText}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-
-            <Border Padding="15"
-                    Background="{DynamicResource SurfaceElevatedBrush}"
-                    BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16">
+            <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Border Width="10" Height="10"
-                            CornerRadius="5"
-                            Background="{Binding StatusBrush}"
-                            VerticalAlignment="Top"
-                            Margin="2,6,0,0" />
-                    <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock Text="{Binding StatusTitle}"
-                                   FontSize="14"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding StatusText}"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource TextSecondaryBrush}"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
+                    <TextBlock Classes="section" Text="安全切換" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding TargetKindText}"
+                               TextAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
-            </Border>
+                <TextBlock Classes="caption" Text="{Binding SwitchSummaryText}" />
+                <Button Classes="accent" Height="48" Command="{Binding ToggleCommand}" IsDefault="True"
+                        AutomationProperties.Name="{Binding ToggleButtonText}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="8">
+                        <Grid VerticalAlignment="Center">
+                            <Path Classes="icon" Data="{StaticResource SpeakerIcon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
+                                  IsVisible="{Binding IsTargetSpeaker}" />
+                            <Path Classes="icon" Data="{StaticResource HeadphoneIcon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
+                                  IsVisible="{Binding IsTargetHeadphone}" />
+                        </Grid>
+                        <TextBlock Grid.Column="1" Text="{Binding ToggleButtonText}" FontSize="16" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="Enter ↵" VerticalAlignment="Center" FontSize="12" Margin="0,0,4,0" />
+                    </Grid>
+                </Button>
+            </StackPanel>
 
-            <TextBlock Text="{Binding VersionText, StringFormat='系統音訊輸出 · Enter 鍵也可執行切換 · {0}'}"
-                       FontSize="12"
-                       Foreground="{DynamicResource TextMutedBrush}"
-                       HorizontalAlignment="Center" />
+            <StackPanel Spacing="4">
+                <TextBlock Classes="section" Text="藍牙偏好" />
+                <WrapPanel IsEnabled="{Binding !IsBusy}">
+                    <CheckBox Content="喇叭使用藍牙" IsChecked="{Binding UseBluetoothSpeaker}" MinHeight="40" Margin="0,0,28,0"
+                              ToolTip.Tip="切換至喇叭時優先選用藍牙裝置" />
+                    <CheckBox Content="耳機使用藍牙" IsChecked="{Binding UseBluetoothHeadphone}" MinHeight="40"
+                              ToolTip.Tip="切換至耳機時優先選用藍牙裝置" />
+                </WrapPanel>
+            </StackPanel>
+
+            <Panel Height="3">
+                <Border Classes="rule" VerticalAlignment="Center" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3"
+                             AutomationProperties.Name="正在處理音訊裝置" />
+            </Panel>
+            <Grid ColumnDefinitions="3,*,Auto" ColumnSpacing="10">
+                <Border Background="{Binding StatusBrush}" CornerRadius="1.5" />
+                <StackPanel Grid.Column="1" Spacing="3" AutomationProperties.LiveSetting="Polite">
+                    <TextBlock Text="{Binding StatusTitle}" FontWeight="SemiBold" />
+                    <TextBlock Classes="caption" Text="{Binding StatusText}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="caption" Text="{Binding VersionText}" />
+            </Grid>
         </StackPanel>
-    </Border>
+    </ScrollViewer>
 </Window>

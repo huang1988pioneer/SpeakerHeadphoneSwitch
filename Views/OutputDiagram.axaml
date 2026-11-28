@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SpeakerHeadphoneSwitch.ViewModels"
+             x:Class="SpeakerHeadphoneSwitch.Views.OutputDiagram"
+             x:DataType="vm:MainWindowViewModel"
+             IsHitTestVisible="False">
+    <UserControl.Styles>
+        <Style Selector="Canvas.drawing Path, Canvas.drawing Ellipse">
+            <Setter Property="Stroke" Value="{StaticResource BlueprintInk}" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+        </Style>
+        <Style Selector="Canvas.drawing Path">
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+        </Style>
+    </UserControl.Styles>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="198" Height="136">
+            <Path Stroke="{StaticResource GridBrush}" StrokeThickness="0.7"
+                  Data="M19,6 V130 M39,6 V130 M59,6 V130 M79,6 V130 M99,6 V130 M119,6 V130 M139,6 V130 M159,6 V130 M179,6 V130
+                        M9,18 H189 M9,38 H189 M9,58 H189 M9,78 H189 M9,98 H189 M9,118 H189" />
+            <Path Stroke="{StaticResource BlueprintShade}" StrokeThickness="1.4"
+                  Data="M14,18 H24 M19,13 V23 M174,18 H184 M179,13 V23 M14,118 H24 M19,113 V123 M174,118 H184 M179,113 V123" />
+
+            <Canvas Classes="drawing" IsVisible="{Binding IsSpeaker}">
+                <Path Fill="{StaticResource BlueprintShade}" Data="M64,29 L86,17 H138 L117,29 Z M117,29 L138,17 V106 L117,119 Z" />
+                <Path Fill="{StaticResource BlueprintHighlight}" Data="M64,29 H117 V119 H64 Z" />
+                <Path StrokeThickness="1" Data="M121,34 L134,26 M121,38 L134,30 M121,42 L134,34 M121,46 L134,38" />
+                <Ellipse Canvas.Left="80" Canvas.Top="37" Width="20" Height="20" Fill="{StaticResource BlueprintShade}" />
+                <Ellipse Canvas.Left="86" Canvas.Top="43" Width="8" Height="8" Fill="{StaticResource BlueprintInk}" />
+                <Ellipse Canvas.Left="69" Canvas.Top="63" Width="43" Height="43" Fill="{StaticResource BlueprintShade}" />
+                <Ellipse Canvas.Left="73" Canvas.Top="67" Width="35" Height="35" Fill="{StaticResource PlateBrush}" />
+                <Ellipse Canvas.Left="82.5" Canvas.Top="76.5" Width="16" Height="16" Fill="{StaticResource BlueprintShade}" />
+                <Path Data="M83,112 H98" />
+            </Canvas>
+
+            <Canvas Classes="drawing" IsVisible="{Binding IsHeadphone}">
+                <Path Fill="{StaticResource BlueprintShade}"
+                      Data="M53,88 L53,65 C53,36 72,16 101,16 C130,16 150,36 150,67 V86 L143,91 L139,83 V66 C139,42 123,27 101,27 C79,27 64,42 64,66 V87 Z" />
+                <Path Fill="{StaticResource BlueprintHighlight}"
+                      Data="M50,88 V67 C50,39 70,20 98,20 C125,20 145,40 145,67 V90 H138 V68 C138,45 122,29 98,29 C74,29 58,45 58,68 V88 Z" />
+                <Path Fill="{StaticResource BlueprintShade}"
+                      Data="M50,77 L57,73 Q61,71 64,77 L73,106 Q75,111 70,114 L63,118 Z M136,77 L144,73 Q150,71 151,78 L146,104 Q145,110 138,113 L131,116 Z" />
+                <Path Fill="{StaticResource BlueprintHighlight}"
+                      Data="M49,77 Q55,74 58,81 L66,109 Q68,116 62,118 L58,119 Q51,121 49,114 L42,88 Q40,81 46,78 Z
+                            M132,78 Q138,76 142,80 Q145,83 144,89 L138,111 Q137,117 132,118 L127,117 Q122,116 123,109 L127,86 Q128,80 132,78 Z" />
+                <Path StrokeThickness="1" Data="M49,84 L57,111 M53,82 L61,110 M132,86 L127,109 M136,87 L131,110" />
+            </Canvas>
+
+            <!-- A neutral audio jack represents other output types and the disconnected state. -->
+            <Canvas Classes="drawing" IsVisible="{Binding !IsSpeaker}">
+                <Canvas IsVisible="{Binding !IsHeadphone}">
+                    <Path Fill="{StaticResource BlueprintHighlight}" Data="M53,77 H65 V56 H99 V81 H65 V77 Z M99,60 H131 L143,68 L131,76 H99 Z" />
+                    <Path Fill="{StaticResource BlueprintShade}" Data="M65,74 H99 V81 H65 Z" />
+                    <Path Data="M53,73 H38 Q30,73 30,82 V91 M74,60 V70 M80,60 V70 M86,60 V70 M111,61 V75 M122,61 V75" />
+                </Canvas>
+            </Canvas>
+        </Canvas>
+    </Viewbox>
+</UserControl>

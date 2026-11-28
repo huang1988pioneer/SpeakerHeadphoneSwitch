@@ -3,182 +3,97 @@
         xmlns:vm="using:SpeakerHeadphoneSwitch.ViewModels"
         x:Class="SpeakerHeadphoneSwitch.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
-        Title="設定"
-        Icon="/Assets/AppIcon.png"
-        Width="500"
-        SizeToContent="Height"
-        CanResize="False"
-        WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource AppBackgroundBrush}">
+        Title="裝置設定" Icon="/Assets/AppIcon.png"
+        Width="510" MinWidth="380" MinHeight="340" MaxHeight="740" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner">
+    <Window.DataTemplates>
+        <DataTemplate DataType="{x:Type vm:DeviceOption}">
+            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+        </DataTemplate>
+    </Window.DataTemplates>
 
-    <Window.Resources>
-        <!-- 讓滑桿沿用應用程式的琥珀色強調色，而不是 Fluent 預設的系統藍。 -->
-        <SolidColorBrush x:Key="SliderTrackValueFill" Color="#F5B544" />
-        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FFD166" />
-        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#FFD166" />
-        <SolidColorBrush x:Key="SliderThumbBackground" Color="#F5B544" />
-        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFD166" />
-        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FFD166" />
-    </Window.Resources>
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Padding="22,16" Background="{StaticResource PlateBrush}"
+                BorderBrush="{StaticResource RuleBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="36,*" ColumnSpacing="12">
+                <Border Background="{StaticResource PaperBrush}" CornerRadius="8" Width="36" Height="36">
+                    <Path Classes="icon" Data="{StaticResource SettingsIcon}" Width="20" Height="20" />
+                </Border>
+                <TextBlock Grid.Column="1" Classes="title" Text="裝置設定" />
+            </Grid>
+        </Border>
 
-    <Window.Styles>
-        <Style Selector="ComboBox">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="MinHeight" Value="38" />
-            <Setter Property="CornerRadius" Value="10" />
-        </Style>
-        <Style Selector="TextBlock.label">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-    </Window.Styles>
-
-    <Border Margin="14"
-            Padding="22"
-            Background="{DynamicResource SurfaceBrush}"
-            BorderBrush="{DynamicResource LineBrush}"
-            BorderThickness="1"
-            CornerRadius="24">
-        <StackPanel Spacing="16">
-            <StackPanel Spacing="5">
-                <TextBlock Text="裝置設定" FontSize="24" FontWeight="Bold" />
-                <TextBlock Text="為每種目標指定要切換到的裝置。藍牙目標只列出藍牙裝置，喇叭與耳機只列出非藍牙裝置，並依種類篩選；選「自動選擇」則自動判斷。"
-                           FontSize="13"
-                           TextWrapping="Wrap"
-                           Foreground="{DynamicResource TextSecondaryBrush}" />
-            </StackPanel>
-
-            <Border Padding="17"
-                    Background="{DynamicResource SurfaceMutedBrush}"
-                    BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="18">
-                <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="12">
-                    <TextBlock Classes="label" Text="喇叭" />
-                    <ComboBox Grid.Column="1"
-                              ItemsSource="{Binding SpeakerOptions}"
-                              SelectedItem="{Binding Speaker}" />
-
-                    <TextBlock Grid.Row="1" Classes="label" Text="耳機" />
-                    <ComboBox Grid.Row="1" Grid.Column="1"
-                              ItemsSource="{Binding HeadphoneOptions}"
-                              SelectedItem="{Binding Headphone}" />
-
-                    <TextBlock Grid.Row="2" Classes="label" Text="藍牙喇叭" />
-                    <ComboBox Grid.Row="2" Grid.Column="1"
-                              ItemsSource="{Binding BluetoothSpeakerOptions}"
-                              SelectedItem="{Binding BluetoothSpeaker}" />
-
-                    <TextBlock Grid.Row="3" Classes="label" Text="藍牙耳機" />
-                    <ComboBox Grid.Row="3" Grid.Column="1"
-                              ItemsSource="{Binding BluetoothHeadphoneOptions}"
-                              SelectedItem="{Binding BluetoothHeadphone}" />
-                </Grid>
-            </Border>
-
-            <StackPanel Spacing="8">
-                <StackPanel Spacing="3">
-                    <TextBlock Text="音量設定" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="切換完成後套用到目標裝置的音量，預設 50%，可設定 0%–100%。設定為 0% 時只把音量歸零，不會把裝置標記為靜音。"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="22,18" MaxWidth="640" Spacing="18">
+                <StackPanel Spacing="5">
+                    <TextBlock Classes="section" Text="切換目標" />
+                    <TextBlock Classes="caption" Text="為每種輸出指定裝置，或選擇「自動選擇」由系統判斷。" />
                 </StackPanel>
-                <Border Padding="17,14"
-                        Background="{DynamicResource SurfaceMutedBrush}"
-                        BorderBrush="{DynamicResource LineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="18">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
-                        <StackPanel Spacing="2">
-                            <Slider Minimum="0"
-                                    Maximum="100"
-                                    TickFrequency="1"
-                                    IsSnapToTickEnabled="True"
-                                    Value="{Binding TargetVolume}"
-                                    ToolTip.Tip="切換完成後要設定的音量（0%–100%）" />
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <TextBlock Text="0%"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource TextMutedBrush}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="預設 50%"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource TextMutedBrush}"
-                                           HorizontalAlignment="Center" />
-                                <TextBlock Grid.Column="2"
-                                           Text="100%"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource TextMutedBrush}" />
-                            </Grid>
-                        </StackPanel>
-                        <Border Grid.Column="1"
-                                MinWidth="64"
-                                Padding="10,8"
-                                Background="{DynamicResource SurfaceElevatedBrush}"
-                                CornerRadius="12"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="{Binding TargetVolumeText}"
-                                       FontSize="20"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource AccentStrongBrush}"
-                                       HorizontalAlignment="Center" />
-                        </Border>
+                <Border Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource RuleBrush}"
+                        BorderThickness="1" CornerRadius="9" Padding="14,10">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+                        <TextBlock Text="喇叭" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding SpeakerOptions}" SelectedItem="{Binding Speaker}"
+                                  AutomationProperties.Name="喇叭裝置" />
+                        <TextBlock Grid.Row="1" Text="耳機" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding HeadphoneOptions}" SelectedItem="{Binding Headphone}"
+                                  AutomationProperties.Name="耳機裝置" />
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="rule" Margin="0,4" />
+                        <TextBlock Grid.Row="3" Text="藍牙喇叭" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding BluetoothSpeakerOptions}" SelectedItem="{Binding BluetoothSpeaker}"
+                                  AutomationProperties.Name="藍牙喇叭裝置" />
+                        <TextBlock Grid.Row="4" Text="藍牙耳機" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding BluetoothHeadphoneOptions}" SelectedItem="{Binding BluetoothHeadphone}"
+                                  AutomationProperties.Name="藍牙耳機裝置" />
                     </Grid>
                 </Border>
-            </StackPanel>
 
-            <StackPanel Spacing="8" IsVisible="{Binding HasBluetoothDevices}">
-                <StackPanel Spacing="3">
-                    <TextBlock Text="藍牙裝置種類" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="藍牙裝置名稱常無法判斷是耳機還是喇叭，可在此手動標注；標注後會出現在對應的選單中。"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                <StackPanel Spacing="5">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="section" Text="目標音量" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="readout" Text="{Binding TargetVolumeText}" />
+                    </Grid>
+                    <TextBlock Classes="caption" Text="切換後套用此音量。設為 0% 時只將音量歸零。" />
+                    <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                            SmallChange="1" LargeChange="10" Value="{Binding TargetVolume}"
+                            AutomationProperties.Name="切換後的目標音量" />
+                    <Grid ColumnDefinitions="*,*,*">
+                        <TextBlock Classes="caption" Text="0%" />
+                        <TextBlock Grid.Column="1" Classes="caption" Text="預設 50%" HorizontalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="caption" Text="100%" HorizontalAlignment="Right" />
+                    </Grid>
                 </StackPanel>
-                <Border Padding="17,11"
-                        Background="{DynamicResource SurfaceMutedBrush}"
-                        BorderBrush="{DynamicResource LineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="18">
+
+                <StackPanel IsVisible="{Binding HasBluetoothDevices}" Spacing="7">
+                    <Border Classes="rule" Margin="0,0,0,8" />
+                    <TextBlock Classes="section" Text="藍牙裝置種類" />
+                    <TextBlock Classes="caption" Text="指定藍牙裝置的種類後，就能在對應的切換目標中選用。" />
                     <ItemsControl ItemsSource="{Binding BluetoothLabels}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:BluetoothDeviceLabel">
-                                <Grid ColumnDefinitions="*,170" ColumnSpacing="12" Margin="0,5">
-                                    <TextBlock Classes="label"
-                                               Text="{Binding Name}"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <ComboBox Grid.Column="1"
-                                              ItemsSource="{Binding Choices}"
-                                              SelectedItem="{Binding Selected}" />
+                                <Grid ColumnDefinitions="*,145" ColumnSpacing="12" Margin="0,3">
+                                    <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}"
+                                              AutomationProperties.Name="{Binding Name, StringFormat='{}{0}的藍牙裝置種類'}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </Border>
+                </StackPanel>
             </StackPanel>
+        </ScrollViewer>
 
-            <TextBlock Text="主視窗勾選「喇叭使用藍牙」「耳機使用藍牙」時，會改用對應的藍牙設定。"
-                       FontSize="12"
-                       TextWrapping="Wrap"
-                       Foreground="{DynamicResource TextMutedBrush}" />
-
-            <TextBlock Text="{Binding ConflictText}"
-                       FontSize="13"
-                       TextWrapping="Wrap"
-                       Foreground="#FF8C8C"
-                       IsVisible="{Binding !CanSave}" />
-
-            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                <Button Content="取消" IsCancel="True" Click="OnCancelClick" />
-                <Button Classes="primary"
-                        Content="儲存"
-                        IsDefault="True"
-                        IsEnabled="{Binding CanSave}"
-                        Padding="22,10"
-                        Click="OnSaveClick" />
+        <Border Grid.Row="2" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource RuleBrush}"
+                BorderThickness="0,1,0,0" Padding="22,12">
+            <StackPanel Spacing="8">
+                <TextBlock Text="{Binding ConflictText}" TextWrapping="Wrap" Foreground="{StaticResource ErrorBrush}"
+                           IsVisible="{Binding !CanSave}" AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="outline" Content="取消" IsCancel="True" Click="OnCancelClick" MinWidth="70" />
+                    <Button Classes="accent" Content="儲存" IsDefault="True" IsEnabled="{Binding CanSave}"
+                            Click="OnSaveClick" MinWidth="86" />
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
-    </Border>
+        </Border>
+    </Grid>
 </Window>
